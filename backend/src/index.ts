@@ -27,30 +27,19 @@ app.get('/health', (req, res) => {
   });
 });
 
-// API路由（后续添加）
-// app.use('/api/v1/user', userRoutes);
-// app.use('/api/v1/order', orderRoutes);
+// API路由
+import userRoutes from './routes/userRoutes';
+import orderRoutes from './routes/orderRoutes';
+import { errorHandler, notFoundHandler } from './middlewares/errorHandler';
+
+app.use('/api/v1/user', userRoutes);
+app.use('/api/v1/order', orderRoutes);
 
 // 404处理
-app.use((req, res) => {
-  res.status(404).json({
-    code: 1004,
-    message: '资源不存在',
-    data: null,
-    timestamp: Date.now(),
-  });
-});
+app.use(notFoundHandler);
 
 // 错误处理
-app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  console.error(err.stack);
-  res.status(500).json({
-    code: 5000,
-    message: '服务器内部错误',
-    data: null,
-    timestamp: Date.now(),
-  });
-});
+app.use(errorHandler);
 
 // 启动服务器
 app.listen(PORT, () => {
